@@ -1,10 +1,17 @@
 import java.util.Scanner;
+import java.util.Random;
 
 public class Snake {
 
-    static int x, y;
-    static final int SIZE = 10;
+    static final int SIZE = 15;
+    static int length;
+    static int[] x = new int[SIZE * SIZE];
+    static int[] y = new int[SIZE * SIZE];
+
+    static int foodX, foodY;
+
     static Scanner scanner = new Scanner(System.in);
+    static Random random = new Random();
 
     public static void main(String[] args) {
 
@@ -12,15 +19,13 @@ public class Snake {
             showMenu();
             int choice = scanner.nextInt();
 
-            switch (choice) {
-                case 1:
-                    startGame();
-                    break;
-                case 2:
-                    System.out.println("Вихід з програми.");
-                    return;
-                default:
-                    System.out.println("Невірний вибір!");
+            if (choice == 1) {
+                startGame();
+            } else if (choice == 2) {
+                System.out.println("Вихід з програми.");
+                return;
+            } else {
+                System.out.println("Невірний вибір!");
             }
         }
     }
@@ -33,8 +38,14 @@ public class Snake {
     }
 
     static void startGame() {
-        x = 5;
-        y = 5;
+        length = 3;
+
+        for (int i = 0; i < length; i++) {
+            x[i] = 7 - i;
+            y[i] = 7;
+        }
+
+        spawnFood();
 
         while (true) {
             drawField();
@@ -42,30 +53,73 @@ public class Snake {
             System.out.print("Рухатись (W/A/S/D): ");
             char move = scanner.next().toUpperCase().charAt(0);
 
-            switch (move) {
-                case 'W': y--; break;
-                case 'S': y++; break;
-                case 'A': x--; break;
-                case 'D': x++; break;
-                default:
-                    System.out.println("Неправильна клавіша");
-                    continue;
+            moveSnake(move);
+
+            if (x[0] == foodX && y[0] == foodY) {
+                length++;
+                spawnFood();
             }
 
-            if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) {
+            if (x[0] < 0 || x[0] >= SIZE ||
+                    y[0] < 0 || y[0] >= SIZE ||
+                    checkSelfCollision()) {
+
                 System.out.println("Гра закінчена!");
                 break;
             }
         }
     }
 
+    static void moveSnake(char move) {
+        for (int i = length; i > 0; i--) {
+            x[i] = x[i - 1];
+            y[i] = y[i - 1];
+        }
+
+        switch (move) {
+            case 'W': y[0]--; break;
+            case 'S': y[0]++; break;
+            case 'A': x[0]--; break;
+            case 'D': x[0]++; break;
+            default:
+                System.out.println("Неправильна клавіша");
+        }
+    }
+
+    static boolean checkSelfCollision() {
+        for (int i = 1; i < length; i++) {
+            if (x[0] == x[i] && y[0] == y[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void spawnFood() {
+        foodX = random.nextInt(SIZE);
+        foodY = random.nextInt(SIZE);
+    }
+
     static void drawField() {
         for (int i = 0; i < SIZE; i++) {
             for (int j = 0; j < SIZE; j++) {
-                if (i == y && j == x)
-                    System.out.print("O ");
-                else
-                    System.out.print(". ");
+
+                boolean printed = false;
+
+                for (int k = 0; k < length; k++) {
+                    if (x[k] == j && y[k] == i) {
+                        System.out.print(k == 0 ? "O " : "o ");
+                        printed = true;
+                        break;
+                    }
+                }
+
+                if (!printed) {
+                    if (foodX == j && foodY == i)
+                        System.out.print("X ");
+                    else
+                        System.out.print(". ");
+                }
             }
             System.out.println();
         }
