@@ -5,6 +5,8 @@ public class Snake {
 
     static final int SIZE = 15;
     static int length;
+    static int score;
+
     static int[] x = new int[SIZE * SIZE];
     static int[] y = new int[SIZE * SIZE];
 
@@ -39,6 +41,7 @@ public class Snake {
 
     static void startGame() {
         length = 3;
+        score = 0;
 
         for (int i = 0; i < length; i++) {
             x[i] = 7 - i;
@@ -57,6 +60,7 @@ public class Snake {
 
             if (x[0] == foodX && y[0] == foodY) {
                 length++;
+                score += 10;
                 spawnFood();
             }
 
@@ -65,6 +69,7 @@ public class Snake {
                     checkSelfCollision()) {
 
                 System.out.println("Гра закінчена!");
+                System.out.println("Ваш рахунок: " + score);
                 break;
             }
         }
@@ -96,11 +101,24 @@ public class Snake {
     }
 
     static void spawnFood() {
-        foodX = random.nextInt(SIZE);
-        foodY = random.nextInt(SIZE);
+        boolean onSnake;
+        do {
+            onSnake = false;
+            foodX = random.nextInt(SIZE);
+            foodY = random.nextInt(SIZE);
+
+            for (int i = 0; i < length; i++) {
+                if (x[i] == foodX && y[i] == foodY) {
+                    onSnake = true;
+                    break;
+                }
+            }
+        } while (onSnake);
     }
 
     static void drawField() {
+        System.out.println("Score: " + score);
+
         for (int i = 0; i < SIZE; i++) {
             for (int j = 0; j < SIZE; j++) {
 
